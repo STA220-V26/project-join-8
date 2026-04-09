@@ -16,8 +16,6 @@ pkgs <- c(
 # Install packages if you don't already have them
 install.packages(setdiff(pkgs, row.names(installed.packages())))
 
-# NOTE! The packages specified in `pkgs` will be used by the targets.
-# They will, however, not be available within the interactive session unless you also load them here:
 invisible(lapply(pkgs, library, character.only = TRUE))
 
 # Set target options:
