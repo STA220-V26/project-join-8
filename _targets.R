@@ -47,8 +47,10 @@ list(
   tar_target(immunizations, data.table::fread("data-fixed/immunizations.csv")),
 
   # Step 5: Select data columns for use
-  tar_target(patients_use, patients[, .(id, healthcare_coverage = as.integer(health_coverage > 0))]),
-  tar_target(immunizations_use, immunizations[,])
+  tar_target(patients_covered, patients[, .(id, healthcare_coverage = as.integer(healthcare_coverage > 0))])
+
+  #tar_target(vaccinated, immunizations %>%
+   # select(patient, description) %>%
 
 
 )
