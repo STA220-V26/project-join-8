@@ -2,7 +2,7 @@ library(targets)
 library(tarchetypes) # For extra target archetypes
 library(qs2)
 
-# Which packages do you need?
+#------ loading in interactive session----------------------------
 pkgs <- c(
   "janitor", # data cleaning
   "labelled", # labeling data
@@ -13,22 +13,16 @@ pkgs <- c(
   "fs", # to work wit hthe file system
   "zip" # manipulate zip files
 )
-# Install packages if you don't already have them
+
 install.packages(setdiff(pkgs, row.names(installed.packages())))
 
 invisible(lapply(pkgs, library, character.only = TRUE))
 
-# Set target options:
-tar_option_set(
-  # Packages that your targets need for their tasks:
-  packages = pkgs,
-  format = "qs", # Default storage format. qs (which is actually qs2) is fast.
-)
+# Declare packages used in the pipeline
+tar_option_set(packages = pkgs, format = "qs")  # Default storage format. qs (which is actually qs2) is fast.
 
-# Run the R scripts stored in the R/ folder where your have stored your custom functions:
-tar_source()
 
-# We first download the data health care data of interest
+# Check if file exists, if not, it will download
 if (!fs::file_exists("data.zip")) {
   message("Downloading data.zip from GitHub")
   curl::curl_download(
@@ -38,29 +32,23 @@ if (!fs::file_exists("data.zip")) {
   )
 }
 
-
-# Define targets pipeline ------------------------------------------------
-
-# Help: https://books.ropensci.org/targets/walkthrough.html#inspect-the-pipeline
-
+# List steps of your pipeline
 list(
-  # make the zipdata object refer to the data.zip file path
+  # Step 1: Register the data
   tar_target(zipdata, "data.zip", format = "file"),
-  tar_target(csv_files, zip::unzip(zipdata))
-  
-  # TODO: Something related to zip should be added here:
-  # And this comment should be replaced by something more useful
 
-  # TODO: uncomment this section when instructed
-  # tar_map(
-  #  values = tibble::tibble(path = dir("data-fixed", full.names = TRUE)) |>
-  #    dplyr::mutate(name = tools::file_path_sans_ext(basename(path))),
-  #  tar_target(dt, fread(path)),
-  #  names = name,
-  #  descriptions = NULL
-  #),
+  # Step 2: unzip the data
+  tar_target(csv_files, zip::unzip(zipdata)),
 
-  # TODO: something related to codebook should be added here
+  # Step 3: Load patients file raw data
+  tar_target(patients, data.table::fread("data-fixed/patients.csv")),
 
-  # TODO: Something related to data_scans should be added here
+  # Step 4: Load immunizations file raw data
+  tar_target(immunizations, data.table::fread("data-fixed/immunizations.csv")),
+
+  # Step 5: Select data columns for use
+  tar_target(patients_use, patients[, .(id, healthcare_coverage = as.integer(health_coverage > 0))]),
+  tar_target(immunizations_use, immunizations[,])
+
+
 )
