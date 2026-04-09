@@ -47,10 +47,28 @@ list(
   tar_target(immunizations, data.table::fread("data-fixed/immunizations.csv")),
 
   # Step 5: Select data columns for use
-  tar_target(patients_covered, patients[, .(id, healthcare_coverage = as.integer(healthcare_coverage > 0))])
+  tar_target(patients_covered, 
+    patients %>%
+      group_by(id) %>%
+      summarise(insured = as.integer(healthcare_coverage > 0),
+    .groups = "drop"
+  )),
 
-  #tar_target(vaccinated, immunizations %>%
-   # select(patient, description) %>%
+  tar_target(vaccinated, 
+    immunizations %>%
+    group_by(patient) %>%
+    summarise(vaccinated = as.integer(any(grepl("COVID-19", description))),
+  .groups = "drop")
+  ),
+  # Step 6: Join patient HC coverage and COVID-19 vaccination
+  tar_target(patient_data, 
+  patients_covered%>%
+    left_join(vaccinated, by = c("id" = "patient"))%>%
+    mutate(vaccinated = ifelse(is.na(vaccinated), 0, vaccinated))),
 
+  # Step 7:
 
 )
+
+   
+
