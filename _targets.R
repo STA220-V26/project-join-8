@@ -4,14 +4,15 @@ library(qs2)
 
 #------ loading in interactive session----------------------------
 pkgs <- c(
-  "janitor", # data cleaning
-  "labelled", # labeling data
-  "pointblank", # data validation and exploration
-  "rvest", # get data from web pages
-  "tidyverse", # Data management
-  "data.table", # fast data management
-  "fs", # to work wit hthe file system
-  "zip" # manipulate zip files
+  "janitor", 
+  "labelled", 
+  "pointblank", 
+  "rvest", 
+  "tidyverse", 
+  "data.table", 
+  "fs", 
+  "zip",
+  "broom"
 )
 
 install.packages(setdiff(pkgs, row.names(installed.packages())))
@@ -50,23 +51,79 @@ list(
   tar_target(patients_covered, 
     patients %>%
       group_by(id) %>%
-      summarise(insured = as.integer(healthcare_coverage > 0),
-    .groups = "drop"
-  )),
+      summarise(
+        insured = as.integer(healthcare_coverage > 0),
+        .groups = "drop"
+      )
+    ),
 
-  tar_target(vaccinated, 
+  tar_target(vaccinated,
     immunizations %>%
-    group_by(patient) %>%
-    summarise(vaccinated = as.integer(any(grepl("COVID-19", description))),
-  .groups = "drop")
+      group_by(patient) %>%
+      summarise(
+        vaccinated = as.integer(any(grepl("COVID-19", description))),
+        .groups = "drop"
+      )
   ),
-  # Step 6: Join patient HC coverage and COVID-19 vaccination
-  tar_target(patient_data, 
-  patients_covered%>%
-    left_join(vaccinated, by = c("id" = "patient"))%>%
-    mutate(vaccinated = ifelse(is.na(vaccinated), 0, vaccinated))),
 
-  # Step 7:
+  # Step 6: Join patient HC coverage and COVID-19 vaccination
+  #merged data to create patient_data which includes patient id, whether they are insured and whether they received COVID-19 vaccine
+  tar_target(patient_data, 
+    patients_covered %>%
+      left_join(vaccinated, by = c("id" = "patient"))%>%
+      mutate(
+        vaccinated = ifelse(is.na(vaccinated), 0, vaccinated),
+        vaccinated = factor(vaccinated,
+          levels = c(0, 1),
+          labels = c("Not Vaccinated", "Vaccinated")),
+        insured = factor(insured,
+          levels = c(0, 1),
+          labels = c("Not Insured", "Insured"))
+        )
+  ),
+
+  # Step 7: #4 figures 1 table and 1 figure/graph
+  tar_target(figure_one,
+    patient_data %>%
+      ggplot(aes(x = factor(vaccinated,
+        levels = c(0,1),
+        labels = c("Not Vaccinated", "Vaccinated")))) +
+      geom_text(
+      stat = "count",
+      aes(label = scales::percent(after_stat(count / sum(count)))),
+      vjust = -0.5) +
+      geom_bar(fill = "skyblue") +
+      labs(
+        title = "Distribution of COVID-19 vaccination",
+        x = NULL,
+        y = "# of Patients") +
+      theme_minimal()),
+
+tar_target(figure_two,
+  patient_data %>%
+    ggplot(aes(x = factor(insured,
+        levels = c(0,1),
+        labels = c("Not Insured", "Insured")))) + 
+    geom_text(
+      stat = "count",
+      aes(label = scales::percent(after_stat(count / sum(count)))),
+      vjust = -0.5) +
+    geom_bar(fill = "skyblue") +
+    labs(
+    title = "Distribution of Insured",
+    x = "Coverage",
+    y = "Count") +
+    theme_minimal()),
+
+  tar_target(model,glm(vaccinated ~ insured, family = binomial, data = patient_data)),
+
+  tar_target(table_one, 
+    broom::tidy(model,
+    exponentiate = TRUE,
+    conf.int = TRUE)
+  )
+  
+
 
 )
 
