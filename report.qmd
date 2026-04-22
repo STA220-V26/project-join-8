@@ -7,6 +7,8 @@ author: Sanne and Lilia
 #| include: false
 library(targets)
 library(tidyverse)
+library(broom)
+library(knitr)
 
 tar_load(patient_data)
 ```
@@ -33,3 +35,42 @@ tar_read(figure_one)
 #| echo: false
 tar_read(figure_two)
 ```
+
+## Comparing 
+@fig-plot-comparison shows the proportion of COVID-19 vaccination within insured vs. uninsured people
+```{r}
+#| label: fig-plot-comparison
+#| fig-cap: Distribution of COVID-19 vaccinations status by healthcare coverage
+#| echo: false
+ggplot(patient_data, aes(x = insured, fill = vaccinated)) +
+  geom_bar(position = "fill") +
+  labs(
+    x = "Insurance status (0 = uninsured, 1 = insured)",
+    y = "Proportion",
+    fill = "COVID vaccinated"
+  )
+```
+
+
+
+## Building Logistic Model
+We built a logistic model to estimate the odds of COVID-19 vaccination associated with healthcare coverage. 
+```{r}
+#| echo: true
+#| eval: false
+model <- glm(vaccinated ~ insured, family = binomial, data = patient_data)
+```
+
+
+@fig-plot-output shows reports the odds ratios with 95% confidence intervals. 
+```{r}
+#| label: fig-plot-output
+#| fig-cap: Table includes the OR and 95% CI from the logistic model. 
+#| echo: false
+tar_read(table_one)|>
+    kable()
+```
+
+## Output Interpretation
+The odds of being vaccinated for COVID-19 is 2.38 higher among those with insurance compared to those without insurance. 
+
