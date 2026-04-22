@@ -85,32 +85,20 @@ list(
   # Step 7: #4 figures 1 table and 1 figure/graph
   tar_target(figure_one,
     patient_data %>%
-      ggplot(aes(x = factor(vaccinated,
-        levels = c(0,1),
-        labels = c("Not Vaccinated", "Vaccinated")))) +
-      geom_text(
-      stat = "count",
-      aes(label = scales::percent(after_stat(count / sum(count)))),
-      vjust = -0.5) +
+      ggplot(aes(x = vaccinated))+
       geom_bar(fill = "skyblue") +
       labs(
-        title = "Distribution of COVID-19 vaccination",
+        title = NULL,
         x = NULL,
         y = "# of Patients") +
       theme_minimal()),
 
 tar_target(figure_two,
   patient_data %>%
-    ggplot(aes(x = factor(insured,
-        levels = c(0,1),
-        labels = c("Not Insured", "Insured")))) + 
-    geom_text(
-      stat = "count",
-      aes(label = scales::percent(after_stat(count / sum(count)))),
-      vjust = -0.5) +
+    ggplot(aes(x = insured)) +
     geom_bar(fill = "skyblue") +
     labs(
-    title = "Distribution of Insured",
+    title = NULL,
     x = "Coverage",
     y = "Count") +
     theme_minimal()),
