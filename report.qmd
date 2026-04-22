@@ -5,12 +5,31 @@ author: Sanne and Lilia
 ---
 ```{r}
 #| include: false
+library(targets)
 library(tidyverse)
+
+tar_load(patient_data)
 ```
 
 ## Our Data
-The {patient_data} datset contains health insurance and vaccination status information for `{r} nrow(patient_data)` patients.
+The {patient_data} dataset contains health insurance and vaccination status information for `{r} nrow(tar_read(patient_data))` patients.
 
 ## Research Question
 Are people with health insurance more likely to be vaccinated for the COVID-19 vaccine?
 
+## Descriptive Distribution 
+@fig-plot-vaccine shows the distribution of COVID-19 vaccination status
+```{r}
+#| label: fig-plot-vaccine
+#| fig-cap: Distribution of COVID-19 vaccination in the {patient_data} set
+#| echo: false
+tar_read(figure_one)
+```
+
+@fig-plot-insured shows the distribution of healthcare coverage among patients 
+```{r}
+#| label: fig-plot-insured
+#| fig-cap: Distribution of insurance status in the {patient_data} set
+#| echo: false
+tar_read(figure_two)
+```
