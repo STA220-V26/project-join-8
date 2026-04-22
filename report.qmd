@@ -3,3 +3,14 @@ title: Report
 format: html
 author: Sanne and Lilia
 ---
+```{r}
+#| include: false
+library(tidyverse)
+```
+
+## Our Data
+The {patient_data} datset contains health insurance and vaccination status information for `{r} nrow(patient_data)` patients.
+
+## Research Question
+Are people with health insurance more likely to be vaccinated for the COVID-19 vaccine?
+
