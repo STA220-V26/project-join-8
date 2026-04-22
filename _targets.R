@@ -92,17 +92,17 @@ list(
         x = NULL,
         y = "# of Patients") +
       theme_minimal()),
-
-tar_target(figure_two,
+      
+  tar_target(figure_two,
   patient_data %>%
     ggplot(aes(x = insured)) +
     geom_bar(fill = "skyblue") +
     labs(
-    title = NULL,
-    x = "Coverage",
-    y = "Count") +
+      title = NULL,
+      x = "Coverage",
+      y = "Count") +
     theme_minimal()),
-
+  
   tar_target(model,glm(vaccinated ~ insured, family = binomial, data = patient_data)),
 
   tar_target(table_one, 
