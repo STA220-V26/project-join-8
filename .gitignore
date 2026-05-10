@@ -1,3 +1,6 @@
+.quarto/
+*_files/
+report.html
 .Rproj.user
 .Rhistory
 .RData
