@@ -1,0 +1,10 @@
+.quarto/
+*_files/
+report.html
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+_targets/
+data.zip
+data-fixed/
